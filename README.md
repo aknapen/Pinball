@@ -2,6 +2,8 @@
 
 [![arXiv](https://img.shields.io/badge/Paper-2512.09807-B31B1B?style=flat-square)](https://arxiv.org/abs/2512.09807)
 
+> **Note:** This is a derived research fork of [aknapen/Pinball](https://github.com/aknapen/Pinball) (MIT license, original attribution retained) studying time-like false positives in Pinball and soft-information gating of its time-like primitive. See [RESULTS.md](RESULTS.md). All new code lives in new files; the original sources are unmodified.
+
 This repository contains the source code for **Pinball**, a cryogenic hardware predecoder for surface code quantum error correction (QEC) decoding under circuit-level noise. Pinball is designed to circumvent key QEC bandwidth and power bottlenecks in highly-constrained, cryogenic environments while maintaining the high QEC performance required for fault-tolerant qunatum computing.
 
 Details about Pinball and its performance can be found in [the comprehensive arXiv paper](https://arxiv.org/abs/2512.09807). In addition to Pinball's core logic, this repository provides code and scripts for reproducing many of the experimental results and figures from the paper.

@@ -2,3 +2,4 @@
 stats/
 results/
 __pycache__/
+cache/
