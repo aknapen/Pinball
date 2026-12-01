@@ -1,0 +1,48 @@
+{
+  "distance": 3,
+  "error_rate": 0.0001,
+  "num_shots": 500000,
+  "runtime_seconds": 0.7,
+  "n_windows": 500000,
+  "n_zero": 487824,
+  "n_forwarded": 0,
+  "n_resolved_ok": 499988,
+  "n_resolved_wrong": 12,
+  "tl_tp": 4405,
+  "tl_fp": 352,
+  "n_windows_with_tl_fp": 351,
+  "n_wrong_with_tl_fp": 1,
+  "n_wrong_with_tl_firing": 1,
+  "n_windows_with_timelike_obs_sampled": 0,
+  "n_windows_with_timelike_benign_sampled": 346,
+  "tl_fp_rate_per_window": 0.000704,
+  "tl_fp_fraction_of_firings": 0.07399621610258567,
+  "mis_resolved_window_rate": 2.4e-05,
+  "forwarded_rate": 0.0,
+  "share_of_wrong_windows_with_tl_fp": 0.08333333333333333,
+  "fp_causes": {
+    "timelike_benign": 345,
+    "boundary": 2,
+    "spacetime": 2,
+    "hook+pure_meas": 1,
+    "spacelike+spacetime": 1,
+    "boundary+spacelike": 1
+  },
+  "wrong_window_primitive_sets": {
+    "space_edge": 5,
+    "space_bulk": 2,
+    "space_bulk+space_edge": 2,
+    "spacetime": 1,
+    "space_edge+spacetime": 1,
+    "space_edge+timelike": 1
+  },
+  "gt_class_counts": {
+    "boundary": 86,
+    "timelike_benign": 50,
+    "spacelike": 42,
+    "hook": 36,
+    "z_only": 35,
+    "spacetime": 30,
+    "pure_meas": 12
+  }
+}

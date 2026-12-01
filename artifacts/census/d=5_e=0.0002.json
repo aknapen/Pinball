@@ -1,0 +1,52 @@
+{
+  "distance": 5,
+  "error_rate": 0.0002,
+  "num_shots": 500000,
+  "runtime_seconds": 2.7,
+  "n_windows": 500000,
+  "n_zero": 402231,
+  "n_forwarded": 504,
+  "n_resolved_ok": 499494,
+  "n_resolved_wrong": 2,
+  "tl_tp": 43954,
+  "tl_fp": 3405,
+  "n_windows_with_tl_fp": 3397,
+  "n_wrong_with_tl_fp": 1,
+  "n_wrong_with_tl_firing": 1,
+  "n_windows_with_timelike_obs_sampled": 0,
+  "n_windows_with_timelike_benign_sampled": 3393,
+  "tl_fp_rate_per_window": 0.00681,
+  "tl_fp_fraction_of_firings": 0.0718976329736692,
+  "mis_resolved_window_rate": 4e-06,
+  "forwarded_rate": 0.001008,
+  "share_of_wrong_windows_with_tl_fp": 0.5,
+  "fp_causes": {
+    "timelike_benign": 3328,
+    "boundary+pure_meas": 19,
+    "boundary": 14,
+    "spacelike+spacetime": 13,
+    "boundary+spacelike": 11,
+    "pure_meas+spacetime": 5,
+    "boundary+spacetime": 3,
+    "hook+spacelike": 3,
+    "hook+pure_meas": 2,
+    "boundary+hook": 2,
+    "boundary+timelike_benign": 2,
+    "spacelike": 1,
+    "meas_offset": 1,
+    "hook+spacetime": 1
+  },
+  "wrong_window_primitive_sets": {
+    "space_bulk+space_edge+spacetime": 1,
+    "space_edge+spacetime+timelike": 1
+  },
+  "gt_class_counts": {
+    "spacelike": 460,
+    "spacetime": 338,
+    "boundary": 317,
+    "timelike_benign": 276,
+    "z_only": 261,
+    "hook": 246,
+    "pure_meas": 60
+  }
+}

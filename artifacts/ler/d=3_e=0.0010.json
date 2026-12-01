@@ -1,0 +1,15 @@
+{
+  "distance": 3,
+  "error_rate": 0.001,
+  "threshold": 0.001,
+  "num_shots": 2000000,
+  "runtime_seconds": 4.8,
+  "ler_pinball_mwpm": 0.003599,
+  "ler_softgate_mwpm": 0.0034035,
+  "ler_mwpm_only": 0.00307,
+  "errors_pinball_mwpm": 7198,
+  "errors_softgate_mwpm": 6807,
+  "errors_mwpm_only": 6140,
+  "coverage_pinball_pct": 100.0,
+  "coverage_softgate_pct": 100.0
+}
