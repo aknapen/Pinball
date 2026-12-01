@@ -15,17 +15,31 @@ the Z-error / X-syndrome decoding problem):
 
 - ZONLY:         no X-ancilla detector flips (invisible to this decoder)
 - PURE_MEAS:     detector set is exactly {D(a, r), D(a, r+1)} for one
-                 ancilla a, no data-qubit component, no observable flip.
-                 These are the errors Pinball's time-like primitive is
-                 designed for: the ancilla readout at measurement round r
-                 was effectively misread.
-- TIMELIKE_OBS:  detector set is exactly {D(a, r), D(a, r+1)} but the error
-                 *flips the logical observable*. Pinball's time-like
-                 primitive clears these while applying no data correction,
-                 so every such clear is a guaranteed mis-correction.
-- TIMELIKE_DATA: time-like detector footprint but with a recorded
-                 data-qubit component (not observed in practice; kept for
-                 completeness).
+                 ancilla a, a single (undecomposed) DEM component, no
+                 data-qubit component, no net observable flip. These are
+                 the errors Pinball's time-like primitive is designed for:
+                 the ancilla readout at measurement round r was effectively
+                 misread (the DEM merges genuine readout flips at 5p with
+                 reset/ancilla faults producing the same footprint).
+- TIMELIKE_BENIGN: X-detector footprint is exactly {D(a, r), D(a, r+1)}
+                 but the instruction is a *decomposed composite* (two or
+                 more graphlike components, e.g. two boundary edges whose
+                 observable crossings cancel: targets like
+                 `D4 L0 ^ D0 L0`). The underlying physical fault is a data
+                 error, not a misread readout, yet clearing the pair with
+                 no correction is still logically correct (net observable
+                 effect is zero). Important for soft gating: real soft
+                 information would be confident here, so a gate blocks
+                 these clears even though firing was harmless.
+- TIMELIKE_OBS:  time-like X footprint with an ODD number of observable
+                 targets (a net observable flip). Clearing such an error
+                 would be a guaranteed mis-correction. This class does not
+                 occur in the memory-X DEMs studied here (observable flips
+                 always come in cancelling pairs on time-like footprints);
+                 it is kept so the census can verify that emptiness.
+- TIMELIKE_DATA: time-like footprint, single component, but with a
+                 recorded data-qubit component (not observed in practice;
+                 kept for completeness).
 - SPACELIKE:     two X detectors in the same round (bulk data error)
 - BOUNDARY:      a single X detector (boundary data error)
 - SPACETIME:     two X detectors one round apart on row-adjacent ancillas
@@ -50,6 +64,7 @@ BOUNDARY = 5
 SPACETIME = 6
 HOOK = 7
 OTHER = 8
+TIMELIKE_BENIGN = 9
 
 CLASS_NAMES = {
     ZONLY: "z_only",
@@ -61,6 +76,7 @@ CLASS_NAMES = {
     SPACETIME: "spacetime",
     HOOK: "hook",
     OTHER: "other",
+    TIMELIKE_BENIGN: "timelike_benign",
 }
 
 _CACHE_DIR = path.abspath(path.join(path.dirname(__file__), "..", "cache"))
@@ -106,7 +122,11 @@ class GroundTruth:
         for i, inst in enumerate(errs):
             targets = inst.targets_copy()
             dets = [t.val for t in targets if t.is_relative_detector_id()]
-            obs = any(t.is_logical_observable_id() for t in targets)
+            # Net observable effect is the PARITY of L targets: a
+            # decomposed instruction such as `D4 L0 ^ D0 L0` crosses the
+            # observable twice and does not flip it.
+            obs = sum(t.is_logical_observable_id() for t in targets) % 2 == 1
+            num_groups = len(inst.target_groups())
             xdets = tuple(sorted(detectors_to_syndromes[dd]
                                  for dd in dets if dd in detectors_to_syndromes))
             has_data = i in errors_to_qubits
@@ -116,13 +136,15 @@ class GroundTruth:
             for site in xdets:
                 self.site_to_errids.setdefault(site, []).append(i)
 
-            self.err_class[i] = self._classify(xdets, obs, has_data, num_cols)
-            if self.err_class[i] in (PURE_MEAS, TIMELIKE_OBS, TIMELIKE_DATA):
+            self.err_class[i] = self._classify(xdets, obs, has_data,
+                                               num_groups, num_cols)
+            if self.err_class[i] in (PURE_MEAS, TIMELIKE_OBS, TIMELIKE_DATA,
+                                     TIMELIKE_BENIGN):
                 (r1, a1), _ = xdets
                 self.pure_meas_site[i] = (a1, r1)
 
     @staticmethod
-    def _classify(xdets, obs, has_data, num_cols):
+    def _classify(xdets, obs, has_data, num_groups, num_cols):
         if len(xdets) == 0:
             return ZONLY
         if len(xdets) == 1:
@@ -134,6 +156,8 @@ class GroundTruth:
         if a1 == a2 and r2 == r1 + 1:
             if obs:
                 return TIMELIKE_OBS
+            if num_groups > 1:
+                return TIMELIKE_BENIGN
             if has_data:
                 return TIMELIKE_DATA
             return PURE_MEAS
@@ -155,10 +179,10 @@ class GroundTruth:
         (syndrome_index, measurement_round) ancilla readouts that were
         actually misread, i.e., hit by an odd number of PURE_MEAS errors.
 
-        Note: TIMELIKE_OBS / TIMELIKE_DATA errors are deliberately NOT
-        counted as misreads -- they mimic the time-like syndrome signature
-        but the readout itself was faithful (the underlying fault is a
-        circuit error that also corrupts the logical observable / data).
+        Note: TIMELIKE_BENIGN / TIMELIKE_OBS / TIMELIKE_DATA errors are
+        deliberately NOT counted as misreads -- they mimic the time-like
+        syndrome signature but the readout itself was faithful (the
+        underlying fault is a data/circuit error).
 
         Parameters:
             error_ids (iterable[int]): sampled error IDs for the shot

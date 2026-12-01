@@ -36,7 +36,8 @@ sys.path.insert(0, path.abspath(path.join(path.dirname(__file__), '../')))
 import numpy as np
 
 from src import utils
-from src.ground_truth import build_ground_truth, CLASS_NAMES, TIMELIKE_OBS, PURE_MEAS
+from src.ground_truth import (build_ground_truth, CLASS_NAMES,
+                              TIMELIKE_OBS, TIMELIKE_BENIGN)
 from src.instrumented import InstrumentedPinball
 
 REPO_ROOT = path.abspath(path.join(path.dirname(__file__), '..'))
@@ -96,6 +97,7 @@ def sim(args: Args):
         "n_wrong_with_tl_fp": 0,
         "n_wrong_with_tl_firing": 0,
         "n_windows_with_timelike_obs_sampled": 0,
+        "n_windows_with_timelike_benign_sampled": 0,
     }
     fp_causes = Counter()
     wrong_primitive_sets = Counter()
@@ -121,6 +123,8 @@ def sim(args: Args):
             misread = gt.misread_measurements(fired_ids)
             if any(gt.err_class[eid] == TIMELIKE_OBS for eid in fired_ids):
                 stats["n_windows_with_timelike_obs_sampled"] += 1
+            if any(gt.err_class[eid] == TIMELIKE_BENIGN for eid in fired_ids):
+                stats["n_windows_with_timelike_benign_sampled"] += 1
 
             dec.reset_log()
             corrections, batch_complex = dec.decode_batch(window)
@@ -161,7 +165,8 @@ def sim(args: Args):
 
 def run_point(d, p, num_shots, num_threads, outdir):
     t0 = time.time()
-    build_ground_truth(d, d)  # warm the cache before forking
+    gt = build_ground_truth(d, d)  # warm the cache before forking
+    gt_class_counts = Counter(CLASS_NAMES[c] for c in gt.err_class)
 
     per = floor(num_shots / num_threads)
     ss = np.random.SeedSequence(abs(hash((d, p))) % (2**32))
@@ -201,6 +206,7 @@ def run_point(d, p, num_shots, num_threads, outdir):
             if stats["n_resolved_wrong"] else 0.0,
         "fp_causes": dict(fp_causes.most_common()),
         "wrong_window_primitive_sets": dict(wrong_sets.most_common()),
+        "gt_class_counts": dict(gt_class_counts.most_common()),
     }
 
     makedirs(outdir, exist_ok=True)
@@ -226,8 +232,7 @@ def main():
     parser.add_argument("-e", "--error_rates", nargs="*", type=float,
                         default=DEFAULT_ERROR_RATES)
     parser.add_argument("-n", "--num_shots", type=int, default=500000,
-                        help="shots per (d, p) point; points at d >= 13 use "
-                             "at most 200000 to bound runtime")
+                        help="shots per (d, p) point")
     parser.add_argument("-o", "--output_dir",
                         default=path.join(REPO_ROOT, "artifacts", "census"))
     args = parser.parse_args()
@@ -237,9 +242,8 @@ def main():
 
     t0 = time.time()
     for d in args.distances:
-        shots = min(args.num_shots, 200000) if d >= 13 else args.num_shots
         for p in args.error_rates:
-            run_point(d, p, shots, num_threads, args.output_dir)
+            run_point(d, p, args.num_shots, num_threads, args.output_dir)
     print(f"\nTotal census runtime: {time.time()-t0:.0f}s")
 
 
